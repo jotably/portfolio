@@ -83,32 +83,35 @@ $$(".board3d").forEach(w => {
   btn.addEventListener("click", () => { const f = document.createElement("iframe"); f.src = w.dataset.src; f.title = "Interactive view of the EEducation board"; f.allowFullscreen = true; f.referrerPolicy = "strict-origin-when-cross-origin"; btn.remove(); w.append(f); f.focus(); });
 });
 
-/* ---------- projects on one closed series loop: six LEDs at about 3.2 V each, (24 - 19.2) / 390 = 12 mA ---------- */
-$$(".string").forEach((nav, k) => {
-  const as = $$("a", nav), s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), DOME = "M253 756C254 720 255 690 256 670C258 654 270 653 277 652C312 648 325 590 330 490C336 360 330 260 375 180C415 110 470 38 603 38C770 38 890 160 893 390C893 450 884 530 885 600C886 650 912 648 935 657C943 662 944 690 948 761C700 757 480 754 253 756Z"; s.setAttribute("aria-hidden", "true");
-  s.innerHTML = `<defs><clipPath id="tg${k}"><path d="${DOME}"/></clipPath></defs><path class="wire"/><g class="cell"></g><g class="res"></g>` + as.map(() => `<g class="tled"><path class="lg" d="M417 758C417 900 421 1020 422 1164C440 1166 470 1166 488 1162C484 1040 492 880 487 758ZM707 760C706 900 708 1040 710 1159C735 1162 760 1162 779 1159C780 1020 777 880 779 760Z"/><path class="dm" d="${DOME}"/><g class="lit"><path class="mk" clip-path="url(#tg${k})" d="M250 180L520 20 300 330 760 40 290 480 880 130 280 620 930 260 250 760 950 400 430 800 980 560 700 800 970 720"/><path class="ry" d="M604-60C600-110 606-150 602-205M322 48C290 10 270-20 236-62M884 44C920 6 936-22 968-60M196 300C150 286 110 280 52 262M1010 300C1056 288 1100 278 1152 262"/></g><path class="sh" d="M540 159C478 178 443 225 445 301"/></g>`).join(""); nav.append(s);
-  const leds = $$(".tled", s); let cur = as.findIndex(a => a.hasAttribute("aria-current")), over = -1;
-  const paint = () => { leds.forEach((l, n) => l.classList.toggle("on", n === over || n === cur)); as.forEach((a, n) => a.classList.toggle("now", n === cur)); };
+/* ---------- project menu: a line across the top of the names (down the side on phones) ---------- */
+$$(".string").forEach(nav => {
+  const as = $$("a", nav), s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), cur = Math.max(0, as.findIndex(a => a.hasAttribute("aria-current")));
+  s.setAttribute("aria-hidden", "true"); s.innerHTML = '<path class="base"/><path class="here"/>'; nav.append(s);
+  const [base, here] = $$("path", s), side = () => innerWidth <= 640; let stops = [], pos = cur, goal = cur, step = null, id = 0, wait = 0;
+  const draw = () => {
+    const a = stops[Math.floor(pos)], b = stops[Math.ceil(pos)], k = pos % 1, at = a[0] + (b[0] - a[0]) * k, len = (a[1] + (b[1] - a[1]) * k) / 100;
+    here.style.transform = side() ? `translate(4px, ${at}px) scale(1, ${len})` : `translate(${at}px, 4px) scale(${len}, 1)`;
+    as.forEach((l, n) => l.classList.toggle("at", n === goal && Math.abs(pos - n) < .4));
+  };
+  /* one move straight to the name: farther means faster, and all the friction is at the end where it lands */
+  const tick = t => {
+    step.t = step.t || t; const k = Math.min(1, (t - step.t) / step.ms), r = step.rest ? .16 : 0, e = k < r ? .16 * (k / r) ** 2 : 1 - (1 - .16 * !!r) * ((1 - k) / (1 - r)) ** 2.8;
+    pos = k < 1 ? step.from + (goal - step.from) * e : goal; draw(); id = k < 1 ? requestAnimationFrame(tick) : 0;
+  };
+  const send = n => {
+    clearTimeout(wait); if (n === goal && (id || pos === n)) return; goal = n; if (calm) { pos = n; draw(); return; }
+    step = { from: pos, ms: 520 + 70 * Math.abs(n - pos), rest: !id, t: 0 }; if (!id) id = requestAnimationFrame(tick);
+  };
   const lay = () => {
-    /* one row on a computer, two rows of three on a phone, always a single closed loop */
-    const small = innerWidth <= 900, Z = small ? .047 : .055, box = s.getBoundingClientRect(), top = as.map(a => a.getBoundingClientRect().top - box.top), up = small ? 78 : 88, r0 = up + 18, bw = small ? 26 : 62, tx = bw + 4, e = box.width - 2, rw = 30, w = [1.3, -1.2, .9, -1.4, 1.1, -.8], tilt = [-2, 1.6, -.8, 2.2, -1.5, 1];
-    $(".cell", s).innerHTML = `<path class="bx" d="M3 ${up - 14}C${bw / 2} ${up - 15} ${bw - 6} ${up - 13.4} ${tx - 1} ${up - 14.4}C${tx - .4} ${up} ${tx - 1.4} ${up + 18} ${tx - .8} ${r0 + 14}C${bw / 2} ${r0 + 15} 14 ${r0 + 13.6} 3 ${r0 + 14.4}C2.4 ${up + 20} 3.6 ${up} 3 ${up - 14}Z"/>${small ? "" : `<path d="M${tx - 12} ${up - 14}C${tx - 11.4} ${up + 6} ${tx - 12.4} ${up + 20} ${tx - 11.8} ${r0 + 14}"/>`}<path class="bx" d="M${tx - 1} ${up - 4.5}h7v9h-7zM${tx - 1} ${r0 - 4.5}h7v9h-7z"/><text x="${small ? 16 : 28}" y="${up + 15}" text-anchor="middle"${small ? ' style="font-size:13px"' : ""}>24 V</text><text x="${tx + 3}" y="${up - 8}" text-anchor="middle">+</text>${small ? "" : `<text x="${tx + 3}" y="${r0 + 18}" text-anchor="middle">−</text>`}`;
-    const resistor = (x, y) => `<path class="body" d="M${x} ${y - 4.5}C${x + 1} ${y - 7} ${x + 6} ${y - 7} ${x + 8} ${y - 4.5}H${x + rw - 8}C${x + rw - 6} ${y - 7} ${x + rw - 1} ${y - 7} ${x + rw} ${y - 4.5}V${y + 4.5}C${x + rw - 1} ${y + 7} ${x + rw - 6} ${y + 7} ${x + rw - 8} ${y + 4.5}H${x + 8}C${x + 6} ${y + 7} ${x + 1} ${y + 7} ${x} ${y + 4.5}Z"/>` + ["#e8862e", "#fffdf5", "#7a4a26", "#c79a3a"].map((c, i) => `<path class="bd" style="stroke:${c}" d="M${(x + rw * [.14, .4, .58, .86][i]).toFixed(1)} ${y - (i % 3 ? 4 : 5.6)}v${i % 3 ? 8 : 11.2}"/>`).join("");
-    const run = (x0, x1, y, k) => { const n = Math.max(1, Math.round(Math.abs(x1 - x0) / 170)), t = (x1 - x0) / n; let o = "", x = x0; for (let i = 0; i < n; i++, x += t) o += `C${(x + t / 3).toFixed(1)} ${y + w[(i + k) % 6]} ${(x + t * 2 / 3).toFixed(1)} ${y - w[(i + k) % 6]} ${(x + t).toFixed(1)} ${y}`; return o; };
-    let y = up, at = tx + 6, d = `M${at} ${y}`, res = ""; if (!small) { d += `H88M${88 + rw} ${y}`; at = 88 + rw; res = resistor(88, y) + `<text x="${88 + rw / 2}" y="${y - 14}" text-anchor="middle">390 ohm</text>`; }
-    as.forEach((a, n) => {
-      const q = a.getBoundingClientRect(), x = q.left - box.left + q.width / 2, l = x + (452 - 600) * Z, m = x + (743 - 600) * Z;
-      if (n && top[n] > top[n - 1] + 20) { const g = top[n] - 6, y2 = top[n] + up; d += `${run(at, e - 7, y, n)}Q${e} ${y} ${e} ${y + 7}V${g - 7}Q${e} ${g} ${e - 7} ${g}${run(e - 7, 30 + rw, g, n)}M30 ${g}H21Q14 ${g} 14 ${g + 7}V${y2 - 7}Q14 ${y2} 21 ${y2}`; res = resistor(30, g); at = 21; y = y2; }
-      leds[n].setAttribute("transform", `translate(${(x - 600 * Z).toFixed(1)} ${(y - 6 - 1150 * Z).toFixed(1)}) scale(${Z}) rotate(${tilt[n]} 600 1150)`);
-      d += `${run(at, l - 7, y, n)}Q${l} ${y} ${l} ${y - 8}M${m} ${y - 8}Q${m} ${y} ${m + 7} ${y}`; at = m + 7;
-    });
-    const r = y + 18; d += `${run(at, e - 7, y, 2)}Q${e} ${y} ${e} ${y + 7}V${r - 7}Q${e} ${r} ${e - 7} ${r}`;
-    d += y === up ? run(e - 7, tx + 6, r, 1) : `${run(e - 7, 10, r, 1)}Q3 ${r} 3 ${r - 7}V${r0 + 34}Q3 ${r0 + 27} 10 ${r0 + 27}H${tx + 7}Q${tx + 14} ${r0 + 27} ${tx + 14} ${r0 + 20}V${r0 + 7}Q${tx + 14} ${r0} ${tx + 6} ${r0}`;
-    $(".wire", s).setAttribute("d", d); $(".res", s).innerHTML = res;
+    const o = nav.getBoundingClientRect(), w = o.width, h = o.height, v = side(), L = v ? h : w, pt = (t, d) => v ? `${d.toFixed(1)} ${t.toFixed(1)}` : `${t.toFixed(1)} ${d.toFixed(1)}`, n = Math.max(2, Math.round(L / 180)), k = [1.4, -1.1, .8, -1.5, 1, -.7];
+    let d = "M" + pt(2, 4); for (let i = 0; i < n; i++) { const t = 2 + (L - 4) * i / n, u = (L - 4) / n; d += "C" + pt(t + u / 3, 4 + k[i % 6]) + " " + pt(t + u * 2 / 3, 4 - k[i % 6]) + " " + pt(t + u, 4); }
+    base.setAttribute("d", d); here.setAttribute("d", v ? "M0 0C1.3 30 -1.2 66 .3 100" : "M0 .5C30 -1.3 66 1.4 100 -.4");
+    stops = as.map(a => { const b = $("b", a).getBoundingClientRect(); return v ? [b.top - o.top - 2, b.height + 4] : [b.left - o.left, b.width]; }); draw();
   };
   lay(); addEventListener("resize", lay); addEventListener("load", lay); document.fonts.ready.then(lay);
-  as.forEach((a, n) => { [["pointerenter", n], ["pointerleave", -1], ["focus", n], ["blur", -1]].forEach(([e, v]) => a.addEventListener(e, () => { over = v; paint(); })); });
-  paint();
+  /* the short wait stops it from starting back toward the current page while the pointer crosses to the next name */
+  const home = () => { clearTimeout(wait); wait = setTimeout(() => send(cur), 160); };
+  as.forEach((a, n) => { a.addEventListener("pointerenter", () => send(n)); a.addEventListener("pointerleave", home); a.addEventListener("focus", () => send(n)); a.addEventListener("blur", home); });
 });
 
 /* ---------- home: first three photos, sized by their own shape; nothing shows until they exist ---------- */
