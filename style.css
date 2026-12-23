@@ -59,7 +59,7 @@ footer.wrap{padding-block:34px 44px}footer h2{font-size:2.1rem;margin-bottom:4px
 .paper::before,.prints .row:first-child .print::before,.snap::before{content:"";position:absolute;z-index:3;top:-14px;left:50%;width:84px;height:22px;margin-left:-42px;background:url(tape-violet.png) center/100% 100%}
 /* cover */
 .hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:56px;align-items:center;padding-block:50px 34px}
-.now h2,.peek h2{font-size:2.3rem;margin-bottom:12px}.now ul{list-style:none;margin:0 0 10px;padding:0}.now li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;margin-bottom:10px;color:var(--soft)}.now p{margin:0}.now a,.on a{font-weight:700;display:inline-block;padding:4px 0}
+.now h2,.peek h2{font-size:2.3rem;margin-bottom:12px}.now ul{list-style:none;margin:0 0 10px;padding:0}.now li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;margin-bottom:10px;color:var(--soft)}.now strong{display:block;color:var(--ink)}.now p{margin:0}.now a,.on a{font-weight:700;display:inline-block;padding:4px 0}
 .peek{padding-block:34px 6px}.peek>p{color:var(--soft);margin:0}.peek .spread+.on{margin-top:22px}.shots{display:flex;gap:18px;margin-top:18px}.shots:empty{display:none}.shots a{position:relative;display:block;flex:var(--r,1.5) 1 0;min-width:0;background:#fff;padding:8px;box-shadow:var(--shadow)}.shots img{width:100%;height:auto}
 .print{position:relative;display:block;border:0;border-radius:0;text-align:center;text-decoration:none;padding:10px 10px 0;box-shadow:var(--shadow)}
 .print img{width:100%;height:auto}.print span{display:block;font:500 1.42rem/1.1 var(--hand);padding:10px 0 12px;color:var(--ink)}
